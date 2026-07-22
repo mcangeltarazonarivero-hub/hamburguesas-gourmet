@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>¡Hamburguesas! Gourmet — Pedidos</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,800;1,9..144,600&family=Caveat:wght@600;700&family=Work+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap');
+
+  :root{
+    --charcoal:#211618;
+    --charcoal-soft:#3a2a28;
+    --ember:#c0392e;
+    --ember-deep:#7a1f1a;
+    --gold:#e3a73a;
+    --cream:#f8efe0;
+    --cream-dim:#eadfc9;
+    --ink:#241612;
+    --ok:#4d8b5f;
+    --wait:#c98a2c;
+    --new:#c0392e;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--charcoal);
+    color:var(--cream);
+    font-family:'Work Sans', sans-serif;
+    min-height:100vh;
+  }
+  .app{max-width:1180px;margin:0 auto;padding-bottom:80px;}
+
+  /* ---------- HEADER ---------- */
+  header{
+    background:linear-gradient(135deg, var(--charcoal) 0%, var(--ember-deep) 55%, var(--ember) 100%);
+    padding:22px 20px 26px;
+    border-bottom:3px solid var(--gold);
+    position:relative;
+    overflow:hidden;
+  }
+  .header-row{
+    display:flex;align-items:center;justify-content:space-between;
+    max-width:1180px;margin:0 auto;flex-wrap:wrap;gap:14px;
+    position:relative;z-index:1;
+  }
+  .brand{display:flex;align-items:center;gap:14px;}
+  .brand-badge{
+    width:52px;height:52px;border-radius:50%;
+    background:var(--cream);
+    display:flex;align-items:center;justify-content:center;
+    font-size:26px;flex-shrink:0;
+    box-shadow:0 2px 8px rgba(0,0,0,.4);
+  }
+  .brand-text h1{
+    margin:0;font-family:'Fraunces',serif;font-weight:800;
+    font-size:22px;letter-spacing:.3px;color:var(--cream);
+    line-height:1.05;
+  }
+  .brand-text .script{
+    font-family:'Caveat',cursive;color:var(--gold);
+    font-size:20px;font-weight:700;margin-top:2px;display:block;
+  }
+  .toggle{
+    display:flex;background:rgba(0,0,0,.28);border-radius:30px;padding:4px;
+    border:1px solid rgba(255,255,255,.15);
+  }
+  .toggle button{
+    border:none;background:transparent;color:var(--cream-dim);
+    padding:9px 18px;border-radius:24px;font-family:'Work Sans';font-weight:600;
+    font-size:14px;cursor:pointer;transition:.2s;
+  }
+  .toggle button.active{background:var(--gold);color:var(--ink);}
+
+  /* ---------- LAYOUT ---------- */
+  main{padding:22px 20px 0;}
+  .grid{display:grid;grid-template-columns:1.5fr 1fr;gap:22px;align-items:start;}
+  @media(max-width:860px){.grid{grid-template-columns:1fr;}}
+
+  h2.section-title{
+    font-family:'Caveat',cursive;color:var(--gold);
+    font-size:32px;margin:26px 0 10px;font-weight:700;
+  }
+  h2.section-title:first-child{margin-top:4px;}
+
+  /* ---------- MENU CARDS ---------- */
+  .menu-item{
+    background:var(--charcoal-soft);
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:12px;
+    padding:14px 16px;
+    display:flex;justify-content:space-between;align-items:center;gap:12px;
+    margin-bottom:10px;
+  }
+  .menu-item h3{margin:0 0 4px;font-family:'Fraunces',serif;font-size:16.5px;color:var(--cream);font-weight:600;}
+  .menu-item p{margin:0;font-size:13px;color:var(--cream-dim);opacity:.8;line-height:1.4;}
+  .menu-item .price{
+    font-family:'JetBrains Mono',monospace;color:var(--gold);font-weight:700;
+    font-size:15px;white-space:nowrap;margin-left:8px;
+  }
+  .qty-controls{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+  .qty-controls button{
+    width:30px;height:30px;border-radius:50%;border:1px solid var(--gold);
+    background:transparent;color:var(--gold);font-size:16px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;line-height:1;
+  }
+  .qty-controls button:hover{background:var(--gold);color:var(--ink);}
+  .qty-controls button:disabled{opacity:.3;cursor:not-allowed;}
+  .qty-controls span{min-width:18px;text-align:center;font-family:'JetBrains Mono';font-weight:700;}
+  .menu-item.agotado{opacity:.55;}
+  .menu-item.agotado h3{text-decoration:line-through;text-decoration-color:var(--ember);}
+  .sold-out-badge{
+    font-family:'Work Sans';font-size:10px;font-weight:700;text-decoration:none;
+    background:var(--ember);color:#fff;padding:2px 8px;border-radius:10px;
+    text-transform:uppercase;letter-spacing:.4px;vertical-align:middle;margin-left:4px;
+  }
+  .agotado-toggle{
+    font-family:'Work Sans';font-size:11.5px;font-weight:700;padding:8px 12px;border-radius:6px;
+    border:1.5px solid rgba(255,255,255,.25);background:transparent;color:var(--cream-dim);cursor:pointer;
+    white-space:nowrap;
+  }
+  .agotado-toggle.on{background:var(--ember);color:#fff;border-color:var(--ember);}
+
+  /* ---------- TICKET / CART (receipt style) ---------- */
+  .ticket{
+    background:var(--cream);
+    color:var(--ink);
+    border-radius:4px;
+    position:relative;
+    padding:22px 20px 18px;
+    font-family:'JetBrains Mono',monospace;
+    box-shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+  .ticket::before{
+    content:"";position:absolute;top:-8px;left:0;right:0;height:16px;
+    background-image:radial-gradient(circle at 8px 8px, var(--charcoal) 7px, transparent 7.5px);
+    background-size:16px 16px;background-repeat:repeat-x;
+  }
+  .ticket-head{text-align:center;margin-bottom:12px;}
+  .ticket-head .name{font-family:'Fraunces',serif;font-weight:800;font-size:16px;letter-spacing:.5px;}
+  .ticket-head .sub{font-size:11px;letter-spacing:1.5px;opacity:.65;margin-top:2px;}
+  .dash{border:none;border-top:1.5px dashed rgba(0,0,0,.3);margin:12px 0;}
+  .tline{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px;gap:8px;}
+  .tline .lname{flex:1;}
+  .tline.total{font-size:16px;font-weight:700;margin-top:4px;}
+  .empty-cart{font-size:13px;text-align:center;opacity:.6;padding:14px 0;}
+
+  .field{margin-bottom:12px;}
+  .field label{display:block;font-size:11.5px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--charcoal-soft);margin-bottom:5px;font-family:'Work Sans';opacity:.75;}
+  .field input, .field select, .field textarea{
+    width:100%;padding:9px 10px;border-radius:6px;border:1.5px solid rgba(0,0,0,.15);
+    font-family:'Work Sans';font-size:13.5px;background:#fff;color:var(--ink);
+  }
+  .field textarea{resize:vertical;min-height:44px;}
+  .pay-options{display:flex;gap:8px;flex-wrap:wrap;}
+  .pay-options button{
+    flex:1;min-width:90px;padding:9px 6px;border-radius:7px;border:1.5px solid rgba(0,0,0,.18);
+    background:#fff;font-family:'Work Sans';font-size:12.5px;font-weight:600;cursor:pointer;color:var(--charcoal-soft);
+  }
+  .pay-options button.active{background:var(--ember);color:#fff;border-color:var(--ember);}
+
+  .send-btn{
+    width:100%;padding:13px;border:none;border-radius:8px;
+    background:var(--ember);color:#fff;font-family:'Work Sans';font-weight:700;
+    font-size:15px;cursor:pointer;margin-top:6px;letter-spacing:.3px;
+  }
+  .send-btn:hover{background:var(--ember-deep);}
+  .send-btn:disabled{background:#999;cursor:not-allowed;}
+
+  .pago-movil-box{
+    background:rgba(227,167,58,.12);border:1.5px solid var(--gold);border-radius:8px;
+    padding:12px 14px;margin:-2px 0 12px;font-family:'Work Sans';
+  }
+  .pmb-title{font-weight:700;font-size:12.5px;letter-spacing:.4px;text-transform:uppercase;color:var(--ember-deep);margin-bottom:6px;}
+  .pmb-row{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:3px;color:var(--ink);}
+  .pmb-row strong{font-family:'JetBrains Mono';}
+  .pmb-hint{font-size:11.5px;opacity:.7;margin-top:6px;line-height:1.4;color:var(--ink);}
+
+  .confirm-box{
+    background:var(--cream);color:var(--ink);border-radius:10px;padding:26px 22px;text-align:center;
+    font-family:'Work Sans';
+  }
+  .confirm-box .num{font-family:'JetBrains Mono';font-size:34px;font-weight:700;color:var(--ember);margin:6px 0;}
+  .confirm-box button{margin-top:14px;background:var(--charcoal);color:var(--cream);border:none;padding:10px 18px;border-radius:7px;font-weight:600;cursor:pointer;}
+
+  /* ---------- STAFF VIEW ---------- */
+  .subtabs{display:flex;gap:8px;margin:18px 0 4px;}
+  .subtabs button{
+    background:transparent;border:1.5px solid rgba(255,255,255,.18);color:var(--cream-dim);
+    padding:8px 16px;border-radius:20px;font-family:'Work Sans';font-weight:600;font-size:13px;cursor:pointer;
+  }
+  .subtabs button.active{background:var(--gold);color:var(--ink);border-color:var(--gold);}
+
+  .orders-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px;margin-top:16px;}
+  .order-ticket{
+    background:var(--cream);color:var(--ink);border-radius:3px;position:relative;
+    font-family:'JetBrains Mono',monospace;padding:18px 16px 16px;
+    box-shadow:0 8px 22px rgba(0,0,0,.3);
+  }
+  .order-ticket::before{
+    content:"";position:absolute;top:-7px;left:0;right:0;height:14px;
+    background-image:radial-gradient(circle at 7px 7px, var(--charcoal) 6px, transparent 6.5px);
+    background-size:14px 14px;background-repeat:repeat-x;
+  }
+  .order-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;}
+  .order-id{font-weight:700;font-size:15px;}
+  .badge{
+    font-family:'Work Sans';font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:12px;
+    color:#fff;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap;
+  }
+  .badge.Nuevo{background:var(--new);}
+  .badge.En\ preparación{background:var(--wait);}
+  .badge.Listo{background:#3667a5;}
+  .badge.Entregado{background:var(--ok);}
+  .order-meta{font-size:11.5px;opacity:.7;margin-bottom:8px;font-family:'Work Sans';}
+  .order-items{font-size:12.5px;margin-bottom:8px;}
+  .order-items div{display:flex;justify-content:space-between;margin-bottom:2px;}
+  .order-total{font-weight:700;font-size:14px;border-top:1.5px dashed rgba(0,0,0,.3);padding-top:6px;margin-bottom:10px;}
+  .order-actions{display:flex;gap:6px;flex-wrap:wrap;}
+  .order-actions button{
+    flex:1;font-family:'Work Sans';font-size:11.5px;font-weight:600;padding:7px 4px;
+    border-radius:6px;border:none;cursor:pointer;background:var(--charcoal);color:var(--cream);
+  }
+  .order-actions button.danger{background:transparent;color:var(--ember);border:1.5px solid var(--ember);}
+  .no-orders{text-align:center;opacity:.6;padding:50px 0;font-size:14px;}
+
+  .price-editor{max-width:640px;margin-top:16px;}
+  .price-row{
+    display:flex;align-items:center;gap:10px;background:var(--charcoal-soft);
+    padding:10px 14px;border-radius:10px;margin-bottom:8px;flex-wrap:wrap;
+  }
+  .price-row .pname{flex:1;font-size:13.5px;font-weight:600;}
+  .price-row input{
+    width:110px;padding:7px 9px;border-radius:6px;border:1.5px solid rgba(255,255,255,.2);
+    background:var(--charcoal);color:var(--cream);font-family:'JetBrains Mono';text-align:right;
+  }
+  .save-prices{margin-top:14px;background:var(--gold);color:var(--ink);border:none;padding:10px 20px;
+    border-radius:8px;font-weight:700;cursor:pointer;font-family:'Work Sans';}
+  .note{font-size:12px;opacity:.65;margin-top:10px;line-height:1.5;}
+
+  .loading{text-align:center;padding:60px 0;opacity:.6;}
+</style>
+</head>
+<body>
+<div id="root" class="app">
+  <div class="loading">Cargando menú…</div>
+</div>
+
+<script>
+const CURRENCY = '$';
+const DELIVERY_FEE_KEY = '__delivery__';
+const MENU_VERSION = 3; // bump this number whenever DEFAULT_MENU changes in code, to force a refresh across all devices
+
+// Cloud storage (JSONBin.io) — this is what lets pedidos travel between the customer's
+// phone and the business phone, since they're two separate devices/browsers.
+const JSONBIN_ID = '6a60f17bda38895dfe8042a5';
+const JSONBIN_KEY = '$2a$10$/vxtnTvGQskBc/pD5qbxBO0GBpnWsRA/NL53H9Ocf10nS55lnTNIG';
+const JSONBIN_URL = `https://api.jsonbin.io/v3/b/${JSONBIN_ID}`;
+
+// Password to enter the "Negocio" (business) view — change this any time.
+const STAFF_PASSWORD = 'gourmet2026';
+
+const DEFAULT_MENU = [
+  // Perros
+  {id:'perro_normal', cat:'Perros', name:'Perro Normal', desc:'Pan, salchicha, lechuga, papas de hilo, salsas y queso amarillo.', price:2.00, agotado:false},
+  {id:'perro_huevo', cat:'Perros', name:'Perro con Huevo', desc:'Pan, salchicha, lechuga, papas de hilo, huevo, salsas y queso amarillo.', price:3.30, agotado:false},
+  {id:'perro_carne_picada', cat:'Perros', name:'Perro Carne Picada', desc:'Pan, salchicha, lechuga, lomito picado, papas de hilo, salsas y queso amarillo.', price:4.00, agotado:false},
+  {id:'perro_especial', cat:'Perros', name:'Perro Especial', desc:'Pan, salchicha, lechuga, jamón, queso amarillo en tiras, maíz, tocineta y queso amarillo.', price:4.00, agotado:false},
+  {id:'perro_papas_naturales', cat:'Perros', name:'Perro con Papas Naturales', desc:'Pan, salchicha, lechuga, papas naturales, salsas y queso amarillo.', price:3.30, agotado:false},
+  {id:'racion_papas', cat:'Perros', name:'Ración de Papas', desc:'', price:1.50, agotado:false},
+  // Hamburguesas
+  {id:'hamb_carne', cat:'Hamburguesas', name:'Hamburguesa de Carne', desc:'Pan de papa, salsas, lechuga, carne redonda, queso kraft, mermelada de cebolla y tocineta.', price:6.50, agotado:false},
+  {id:'hamb_carne_doble', cat:'Hamburguesas', name:'Hamburguesa de Carne Doble', desc:'Pan de papa, salsas, lechuga, doble carne, doble queso kraft, mermelada de cebolla y tocineta.', price:9.00, agotado:false},
+  {id:'hamb_triple', cat:'Hamburguesas', name:'Hamburguesa Triple Carne', desc:'Pan de papa, salsas, lechuga, triple carne, triple queso kraft, mermelada de cebolla y triple tocineta.', price:11.00, agotado:false},
+  {id:'hamb_pollo', cat:'Hamburguesas', name:'Hamburguesa de Pollo', desc:'Pan de papa, salsas, lechuga, pollo a la plancha, queso kraft, mermelada de cebolla y tocineta.', price:6.50, agotado:false},
+  {id:'hamb_pollo_crispy', cat:'Hamburguesas', name:'Hamburguesa de Pollo Crispy', desc:'Pan de papa, salsas, lechuga, pollo crispy crocante, queso kraft, mermelada de cebolla y tocineta.', price:8.50, agotado:false},
+  {id:'hamb_chuleta', cat:'Hamburguesas', name:'Hamburguesa de Chuleta', desc:'Pan de papa, salsas, lechuga, chuleta, queso kraft, mermelada de cebolla y tocineta.', price:8.50, agotado:false},
+  // Combos y platos
+  {id:'combo_familiar', cat:'Combos y platos', name:'Combo Familiar de Hamburguesas', desc:'4 hamburguesas + 1 salchipapa. Pan de papa, salsas, lechuga, carne redonda, jamón y queso.', price:20.00, agotado:false},
+  {id:'salchipapa', cat:'Combos y platos', name:'Salchipapa Individual', desc:'Papas, salchicha, lechuga, queso amarillo rallado y jamón.', price:8.50, agotado:false},
+  {id:'picada', cat:'Combos y platos', name:'Picada 2 Personas', desc:'Papas fritas, salchicha, lomito picado, chuleta, chorizo, lechuga, queso amarillo rallado, tocineta y jamón.', price:18.00, agotado:false},
+  {id:'shawarma_carne', cat:'Combos y platos', name:'Shawarma de Carne', desc:'Pan, salsas, lechuga, lomito picado, jamón, queso amarillo y tocineta.', price:9.00, agotado:false},
+  {id:'shawarma_pollo', cat:'Combos y platos', name:'Shawarma de Pollo', desc:'Pan, salsas, lechuga, pollo a la plancha, jamón, queso amarillo y tocineta.', price:9.00, agotado:false},
+  {id:'shawarma_mixto', cat:'Combos y platos', name:'Shawarma Mixto', desc:'Pan, salsas, lechuga, carne y pollo, jamón, queso amarillo y tocineta.', price:9.00, agotado:false},
+  // Bebidas
+  {id:'refresco_400', cat:'Bebidas', name:'Refresco 400 ml', desc:'', price:1.00, agotado:false},
+  {id:'refresco_1l', cat:'Bebidas', name:'Refresco 1L', desc:'', price:2.00, agotado:false},
+  {id:'nestea', cat:'Bebidas', name:'Nestea', desc:'', price:2.00, agotado:false},
+];
+const DEFAULT_DELIVERY_FEE = 1.00;
+
+function money(n){
+  return CURRENCY + Number(n).toFixed(2);
+}
+
+// ---------------- STATE ----------------
+const urlParams = new URLSearchParams(window.location.search);
+const HAS_NEGOCIO_LINK = urlParams.get('negocio') === '1';
+
+let state = {
+  view: 'cliente',           // cliente | negocio
+  staffTab: 'pedidos',       // pedidos | precios
+  menu: null,
+  deliveryFee: DEFAULT_DELIVERY_FEE,
+  cart: {},                  // id -> qty
+  orderType: 'recoger',      // recoger | domicilio
+  payMethod: 'Efectivo',
+  customer: {name:'', phone:'', address:'', notes:''},
+  orders: [],
+  lastOrderId: null,
+  editPrices: null,          // draft while editing
+  loaded: false,
+  negocioUnlocked: false,
+  passwordInput: '',
+  passwordError: false,
+};
+
+function tryUnlock(){
+  if(state.passwordInput === STAFF_PASSWORD){
+    state.negocioUnlocked = true;
+    state.passwordError = false;
+    state.passwordInput = '';
+  }else{
+    state.passwordError = true;
+  }
+  render();
+}
+
+async function loadData(){
+  await refreshFromCloud();
+  state.loaded = true;
+  render();
+  startPolling();
+}
+
+async function refreshFromCloud(){
+  try{
+    const res = await fetch(JSONBIN_URL + '/latest', { headers:{'X-Master-Key': JSONBIN_KEY} });
+    const data = await res.json();
+    const record = (data && data.record) || {};
+    if(record.menuVersion !== MENU_VERSION){
+      state.menu = DEFAULT_MENU;
+      state.deliveryFee = DEFAULT_DELIVERY_FEE;
+    }else{
+      state.menu = DEFAULT_MENU.map(def=>{
+        const s = (record.menu||[]).find(x=>x.id===def.id);
+        return s ? {...def, price:s.price, agotado:!!s.agotado} : def;
+      });
+      state.deliveryFee = typeof record.deliveryFee==='number' ? record.deliveryFee : DEFAULT_DELIVERY_FEE;
+    }
+    state.orders = record.orders || [];
+  }catch(e){
+    console.error('Error cargando datos de la nube:', e);
+    if(!state.menu) state.menu = DEFAULT_MENU;
+    if(!state.deliveryFee) state.deliveryFee = DEFAULT_DELIVERY_FEE;
+    if(!state.orders) state.orders = [];
+  }
+}
+
+async function pushToCloud(){
+  try{
+    await fetch(JSONBIN_URL, {
+      method:'PUT',
+      headers:{'Content-Type':'application/json', 'X-Master-Key': JSONBIN_KEY, 'X-Bin-Versioning': 'false'},
+      body: JSON.stringify({
+        menuVersion: MENU_VERSION,
+        menu: state.menu,
+        deliveryFee: state.deliveryFee,
+        orders: state.orders,
+      })
+    });
+  }catch(e){ console.error('Error guardando en la nube:', e); }
+}
+
+// Refetches the latest cloud data, applies a local change, then saves back —
+// reduces the chance of two devices overwriting each other's changes.
+async function withFreshCloud(mutateFn){
+  await refreshFromCloud();
+  mutateFn();
+  await pushToCloud();
+  render();
+}
+
+let pollHandle = null;
+function startPolling(){
+  if(pollHandle) return;
+  pollHandle = setInterval(async ()=>{
+    if(state.view==='negocio' && state.negocioUnlocked){
+      await refreshFromCloud();
+      render();
+    }
+  }, 15000);
+}
+
+async function saveOrders(){ await pushToCloud(); }
+async function saveMenu(){ await pushToCloud(); }
+async function saveDeliveryFee(){ await pushToCloud(); }
+
+// ---------------- CART LOGIC ----------------
+function cartLines(){
+  return Object.entries(state.cart)
+    .filter(([id,qty])=>qty>0)
+    .map(([id,qty])=>{
+      const item = state.menu.find(m=>m.id===id);
+      return {id, qty, name:item.name, price:item.price, subtotal:item.price*qty};
+    });
+}
+function cartSubtotal(){
+  return cartLines().reduce((s,l)=>s+l.subtotal,0);
+}
+function cartTotal(){
+  let t = cartSubtotal();
+  if(state.orderType==='domicilio') t += state.deliveryFee;
+  return t;
+}
+function setQty(id, qty){
+  const item = state.menu.find(m=>m.id===id);
+  if(item && item.agotado) return;
+  state.cart[id] = Math.max(0, qty);
+  render();
+}
+
+// ---------------- SUBMIT ORDER ----------------
+async function submitOrder(){
+  const lines = cartLines();
+  if(lines.length===0) return;
+  if(!state.customer.name.trim()){ alert('Por favor escribe tu nombre.'); return; }
+  if(state.orderType==='domicilio' && !state.customer.address.trim()){ alert('Escribe la dirección para el domicilio.'); return; }
+
+  const order = {
+    id: 'PED-' + Math.floor(1000 + Math.random()*9000),
+    createdAt: new Date().toISOString(),
+    status: 'Nuevo',
+    orderType: state.orderType,
+    payMethod: state.payMethod,
+    customer: {...state.customer},
+    lines,
+    deliveryFee: state.orderType==='domicilio' ? state.deliveryFee : 0,
+    total: cartTotal(),
+  };
+
+  const sendBtn = document.querySelector('.send-btn');
+  if(sendBtn){ sendBtn.disabled = true; sendBtn.textContent = 'Enviando...'; }
+
+  await withFreshCloud(()=>{ state.orders.unshift(order); });
+
+  state.lastOrderId = order.id;
+  state.cart = {};
+  state.customer = {name:'', phone:'', address:'', notes:''};
+  render();
+}
+
+async function setOrderStatus(id, status){
+  await withFreshCloud(()=>{
+    const o = state.orders.find(o=>o.id===id);
+    if(o) o.status = status;
+  });
+}
+async function deleteOrder(id){
+  await withFreshCloud(()=>{
+    state.orders = state.orders.filter(o=>o.id!==id);
+  });
+}
+
+// ---------------- RENDER: CLIENTE ----------------
+function renderCliente(){
+  if(state.lastOrderId){
+    return `
+      <div class="confirm-box" style="max-width:420px;margin:40px auto;">
+        <div style="font-size:13px;opacity:.7;letter-spacing:1px;">PEDIDO ENVIADO</div>
+        <div class="num">${state.lastOrderId}</div>
+        <div style="font-size:13.5px;">Te avisaremos cuando esté listo. ¡Gracias por tu compra!</div>
+        <button onclick="state.lastOrderId=null; render()">Hacer otro pedido</button>
+      </div>`;
+  }
+
+  const cats = [...new Set(state.menu.map(m=>m.cat))];
+  const menuHtml = cats.map(cat => `
+    <h2 class="section-title">${cat}</h2>
+    ${state.menu.filter(m=>m.cat===cat).map(m=>`
+      <div class="menu-item${m.agotado?' agotado':''}">
+        <div style="flex:1;">
+          <h3>${m.name}${m.agotado?' <span class=\"sold-out-badge\">Agotado</span>':''}</h3>
+          ${m.desc?`<p>${m.desc}</p>`:''}
+          <div class="price">${m.agotado?'—':money(m.price)}</div>
+        </div>
+        <div class="qty-controls">
+          <button ${m.agotado?'disabled':''} onclick="setQty('${m.id}', (state.cart['${m.id}']||0)-1)">−</button>
+          <span>${state.cart[m.id]||0}</span>
+          <button ${m.agotado?'disabled':''} onclick="setQty('${m.id}', (state.cart['${m.id}']||0)+1)">+</button>
+        </div>
+      </div>
+    `).join('')}
+  `).join('');
+
+  const lines = cartLines();
+  const linesHtml = lines.length===0
+    ? `<div class="empty-cart">Tu pedido está vacío.<br>Agrega productos del menú.</div>`
+    : lines.map(l=>`
+        <div class="tline">
+          <span class="lname">${l.qty}× ${l.name}</span>
+          <span>${money(l.subtotal)}</span>
+        </div>`).join('');
+
+  const payMethods = ['Efectivo','Transferencia','Tarjeta'];
+
+  return `
+    <div class="grid">
+      <div>${menuHtml}</div>
+      <div>
+        <div class="ticket" style="margin-top:4px;">
+          <div class="ticket-head">
+            <div class="name">TU PEDIDO</div>
+            <div class="sub">¡HAMBURGUESAS! GOURMET</div>
+          </div>
+          ${linesHtml}
+          <hr class="dash">
+          <div class="tline"><span class="lname">Subtotal</span><span>${money(cartSubtotal())}</span></div>
+          ${state.orderType==='domicilio' ? `<div class="tline"><span class="lname">Domicilio</span><span>${money(state.deliveryFee)}</span></div>` : ''}
+          <div class="tline total"><span class="lname">TOTAL</span><span>${money(cartTotal())}</span></div>
+          <hr class="dash">
+
+          <div class="field">
+            <label>Tipo de pedido</label>
+            <div class="pay-options">
+              <button class="${state.orderType==='recoger'?'active':''}" onclick="state.orderType='recoger'; render()">Recoger en local</button>
+              <button class="${state.orderType==='domicilio'?'active':''}" onclick="state.orderType='domicilio'; render()">Domicilio</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Nombre</label>
+            <input value="${state.customer.name}" oninput="state.customer.name=this.value" placeholder="Tu nombre">
+          </div>
+          <div class="field">
+            <label>Teléfono</label>
+            <input value="${state.customer.phone}" oninput="state.customer.phone=this.value" placeholder="300 000 0000">
+          </div>
+          ${state.orderType==='domicilio' ? `
+          <div class="field">
+            <label>Dirección de entrega</label>
+            <input value="${state.customer.address}" oninput="state.customer.address=this.value" placeholder="Calle, barrio, referencia">
+          </div>` : ''}
+          <div class="field">
+            <label>Notas (opcional)</label>
+            <textarea oninput="state.customer.notes=this.value" placeholder="Ej: sin cebolla, extra salsa...">${state.customer.notes}</textarea>
+          </div>
+
+          <div class="field">
+            <label>Método de pago</label>
+            <div class="pay-options">
+              ${payMethods.map(p=>`<button class="${state.payMethod===p?'active':''}" onclick="state.payMethod='${p}'; render()">${p}</button>`).join('')}
+            </div>
+          </div>
+          ${state.payMethod==='Transferencia' ? `
+          <div class="pago-movil-box">
+            <div class="pmb-title">Datos para Pago Móvil</div>
+            <div class="pmb-row"><span>Banco</span><strong>0102</strong></div>
+            <div class="pmb-row"><span>Teléfono</span><strong>0412-4688369</strong></div>
+            <div class="pmb-row"><span>C.I.</span><strong>29920855</strong></div>
+            <div class="pmb-hint">Envía el pago móvil por ${money(cartTotal())} y muestra el comprobante al recibir tu pedido.</div>
+          </div>` : ''}
+
+          <button class="send-btn" ${lines.length===0?'disabled':''} onclick="submitOrder()">
+            Enviar pedido — ${money(cartTotal())}
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function localDateStr(d){
+  const y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,'0'), day=String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${day}`;
+}
+
+function renderResumen(subtabs){
+  if(!state.resumenDate) state.resumenDate = localDateStr(new Date());
+
+  const dayOrders = state.orders.filter(o => localDateStr(new Date(o.createdAt)) === state.resumenDate);
+  const total = dayOrders.reduce((s,o)=>s+o.total,0);
+  const deliveryTotal = dayOrders.reduce((s,o)=>s+(o.deliveryFee||0),0);
+
+  const byMethod = {};
+  dayOrders.forEach(o=>{ byMethod[o.payMethod] = (byMethod[o.payMethod]||0) + o.total; });
+
+  const itemTotals = {};
+  dayOrders.forEach(o=> o.lines.forEach(l=>{
+    if(!itemTotals[l.name]) itemTotals[l.name] = {qty:0, subtotal:0};
+    itemTotals[l.name].qty += l.qty;
+    itemTotals[l.name].subtotal += l.subtotal;
+  }));
+  const itemRows = Object.entries(itemTotals).sort((a,b)=>b[1].qty-a[1].qty);
+
+  const isToday = state.resumenDate === localDateStr(new Date());
+
+  return `
+    ${subtabs}
+    <div style="display:flex;align-items:center;gap:12px;margin:16px 0;flex-wrap:wrap;">
+      <input type="date" value="${state.resumenDate}" onchange="state.resumenDate=this.value; render()"
+        style="padding:8px 10px;border-radius:7px;border:1.5px solid rgba(255,255,255,.2);background:var(--charcoal-soft);color:var(--cream);font-family:'Work Sans';">
+      ${!isToday ? `<button class="agotado-toggle" onclick="state.resumenDate=localDateStr(new Date()); render()">Ir a hoy</button>` : ''}
+    </div>
+
+    <div class="orders-grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-bottom:22px;">
+      <div class="order-ticket" style="text-align:center;">
+        <div style="font-size:11px;opacity:.6;letter-spacing:1px;">PEDIDOS</div>
+        <div style="font-size:26px;font-weight:700;margin-top:4px;">${dayOrders.length}</div>
+      </div>
+      <div class="order-ticket" style="text-align:center;">
+        <div style="font-size:11px;opacity:.6;letter-spacing:1px;">TOTAL VENDIDO</div>
+        <div style="font-size:26px;font-weight:700;margin-top:4px;color:var(--ember-deep);">${money(total)}</div>
+      </div>
+      <div class="order-ticket" style="text-align:center;">
+        <div style="font-size:11px;opacity:.6;letter-spacing:1px;">DOMICILIOS COBRADOS</div>
+        <div style="font-size:26px;font-weight:700;margin-top:4px;">${money(deliveryTotal)}</div>
+      </div>
+    </div>
+
+    ${dayOrders.length===0 ? `<div class="no-orders">No hay pedidos registrados este día.</div>` : `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;">
+      <div>
+        <h2 class="section-title" style="margin-top:0;">Por método de pago</h2>
+        <div class="ticket" style="padding:16px 18px;">
+          ${Object.entries(byMethod).map(([k,v])=>`<div class="tline"><span class="lname">${k}</span><span>${money(v)}</span></div>`).join('')}
+          <hr class="dash">
+          <div class="tline total"><span class="lname">TOTAL</span><span>${money(total)}</span></div>
+        </div>
+      </div>
+      <div>
+        <h2 class="section-title" style="margin-top:0;">Productos vendidos</h2>
+        <div class="ticket" style="padding:16px 18px;">
+          ${itemRows.map(([name,d])=>`<div class="tline"><span class="lname">${d.qty}× ${name}</span><span>${money(d.subtotal)}</span></div>`).join('')}
+        </div>
+      </div>
+    </div>
+    `}
+  `;
+}
+
+// ---------------- RENDER: NEGOCIO ----------------
+function renderNegocio(){
+  const subtabs = `
+    <div class="subtabs">
+      <button class="${state.staffTab==='pedidos'?'active':''}" onclick="state.staffTab='pedidos'; render()">Pedidos</button>
+      <button class="${state.staffTab==='resumen'?'active':''}" onclick="state.staffTab='resumen'; render()">Resumen diario</button>
+      <button class="${state.staffTab==='precios'?'active':''}" onclick="state.staffTab='precios'; render()">Precios y domicilio</button>
+    </div>`;
+
+  if(state.staffTab==='resumen'){
+    return renderResumen(subtabs);
+  }
+
+  if(state.staffTab==='precios'){
+    if(!state.editPrices){
+      state.editPrices = {items: state.menu.map(m=>({id:m.id,price:m.price})), delivery: state.deliveryFee};
+    }
+    const rows = state.menu.map(m=>{
+      const draft = state.editPrices.items.find(x=>x.id===m.id);
+      return `
+        <div class="price-row">
+          <div class="pname">${m.name}</div>
+          <input type="number" step="0.10" value="${draft.price}" oninput="updateDraftPrice('${m.id}', this.value)">
+          <button class="agotado-toggle ${m.agotado?'on':''}" onclick="toggleAgotado('${m.id}')">${m.agotado?'Agotado':'Disponible'}</button>
+        </div>`;
+    }).join('');
+    return `
+      ${subtabs}
+      <div class="price-editor">
+        <h2 class="section-title" style="margin-top:14px;">Precios del menú</h2>
+        <p class="note" style="margin-top:0;margin-bottom:14px;">El botón "Disponible / Agotado" se aplica al instante. Los precios se guardan con el botón de abajo.</p>
+        ${rows}
+        <div class="price-row">
+          <div class="pname">Costo de domicilio</div>
+          <input type="number" value="${state.editPrices.delivery}" oninput="state.editPrices.delivery=Number(this.value)||0">
+        </div>
+        <button class="save-prices" onclick="savePriceEdits()">Guardar precios</button>
+        <p class="note">Estos precios ya son los tuyos — cámbialos aquí cuando quieras. Los clientes verán el cambio de inmediato.</p>
+      </div>
+    `;
+  }
+
+  // Pedidos tab
+  const refreshBtn = `<button class="agotado-toggle" style="margin:14px 0;" onclick="refreshFromCloud().then(render)">↻ Actualizar pedidos</button>`;
+  if(state.orders.length===0){
+    return `${subtabs}${refreshBtn}<div class="no-orders">Todavía no han llegado pedidos.<br>Cuando un cliente pida algo, aparecerá aquí como una comanda.</div>`;
+  }
+
+  const statusFlow = {'Nuevo':'En preparación','En preparación':'Listo','Listo':'Entregado'};
+
+  const ticketsHtml = state.orders.map(o=>{
+    const itemsHtml = o.lines.map(l=>`<div><span>${l.qty}× ${l.name}</span><span>${money(l.subtotal)}</span></div>`).join('');
+    const nextStatus = statusFlow[o.status];
+    return `
+      <div class="order-ticket">
+        <div class="order-top">
+          <span class="order-id">${o.id}</span>
+          <span class="badge ${o.status}">${o.status}</span>
+        </div>
+        <div class="order-meta">
+          ${o.customer.name}${o.customer.phone?' · '+o.customer.phone:''}<br>
+          ${o.orderType==='domicilio' ? 'Domicilio: '+ (o.customer.address||'—') : 'Recoge en local'}<br>
+          Pago: ${o.payMethod}
+          ${o.customer.notes ? '<br>Nota: '+o.customer.notes : ''}
+        </div>
+        <div class="order-items">${itemsHtml}</div>
+        ${o.deliveryFee ? `<div class="order-items"><div><span>Domicilio</span><span>${money(o.deliveryFee)}</span></div></div>` : ''}
+        <div class="order-total">TOTAL: ${money(o.total)}</div>
+        <div class="order-actions">
+          ${nextStatus ? `<button onclick="setOrderStatus('${o.id}','${nextStatus}')">Marcar: ${nextStatus}</button>` : `<button disabled style="opacity:.5;">Completado</button>`}
+          <button class="danger" onclick="deleteOrder('${o.id}')">Eliminar</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  return `${subtabs}${refreshBtn}<div class="orders-grid">${ticketsHtml}</div>`;
+}
+
+function updateDraftPrice(id, value){
+  const d = state.editPrices.items.find(x=>x.id===id);
+  d.price = Number(value)||0;
+}
+async function toggleAgotado(id){
+  await withFreshCloud(()=>{
+    const item = state.menu.find(m=>m.id===id);
+    if(item) item.agotado = !item.agotado;
+  });
+  state.editPrices = null; // force draft rebuild with fresh data
+}
+async function savePriceEdits(){
+  const newPrices = state.editPrices.items;
+  const newDeliveryFee = state.editPrices.delivery;
+  await withFreshCloud(()=>{
+    state.menu = state.menu.map(m=>{
+      const d = newPrices.find(x=>x.id===m.id);
+      return d ? {...m, price:d.price} : m;
+    });
+    state.deliveryFee = newDeliveryFee;
+  });
+  state.editPrices = null;
+  render();
+}
+
+// ---------------- RENDER: PASSWORD GATE ----------------
+function renderPasswordGate(){
+  return `
+    <div style="max-width:360px;margin:60px auto;text-align:center;">
+      <div class="confirm-box">
+        <div style="font-size:13px;opacity:.7;letter-spacing:1px;">ACCESO NEGOCIO</div>
+        <div style="font-size:14px;margin:14px 0 10px;">Ingresa la contraseña para ver los pedidos</div>
+        <input type="password" value="${state.passwordInput}"
+          oninput="state.passwordInput=this.value"
+          onkeydown="if(event.key==='Enter') tryUnlock()"
+          placeholder="Contraseña"
+          style="width:100%;padding:10px;border-radius:7px;border:1.5px solid rgba(0,0,0,.2);font-size:14px;text-align:center;margin-bottom:10px;">
+        ${state.passwordError ? '<div style="color:#c0392e;font-size:12.5px;margin-bottom:8px;">Contraseña incorrecta, intenta de nuevo.</div>' : ''}
+        <button onclick="tryUnlock()" style="width:100%;background:var(--ember);color:#fff;border:none;padding:11px;border-radius:8px;font-weight:700;cursor:pointer;">Entrar</button>
+      </div>
+    </div>
+  `;
+}
+
+// ---------------- MAIN RENDER ----------------
+function render(){
+  const root = document.getElementById('root');
+  if(!state.loaded){ root.innerHTML = `<div class="loading">Cargando menú…</div>`; return; }
+
+  // Only clients following the secret business link can ever see or switch to the Negocio view.
+  if(!HAS_NEGOCIO_LINK) state.view = 'cliente';
+
+  const toggleHtml = HAS_NEGOCIO_LINK ? `
+        <div class="toggle">
+          <button class="${state.view==='cliente'?'active':''}" onclick="state.view='cliente'; render()">Cliente</button>
+          <button class="${state.view==='negocio'?'active':''}" onclick="state.view='negocio'; render()">Negocio</button>
+        </div>` : '';
+
+  let mainContent;
+  if(state.view==='cliente'){
+    mainContent = renderCliente();
+  }else if(!state.negocioUnlocked){
+    mainContent = renderPasswordGate();
+  }else{
+    mainContent = renderNegocio();
+  }
+
+  root.innerHTML = `
+    <header>
+      <div class="header-row">
+        <div class="brand">
+          <div class="brand-badge">🍔</div>
+          <div class="brand-text">
+            <h1>¡HAMBURGUESAS! GOURMET</h1>
+            <span class="script">Pedidos</span>
+          </div>
+        </div>
+        ${toggleHtml}
+      </div>
+    </header>
+    <main>
+      ${mainContent}
+    </main>
+  `;
+}
+
+loadData();
+</script>
+</body>
+</html>
